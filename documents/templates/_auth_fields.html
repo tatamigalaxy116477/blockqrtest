@@ -1,0 +1,10 @@
+{% for field in form %}
+<div class="au-field">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% if field.field.widget.input_type == 'password' %}
+    <div class="au-pw">{{ field }}<button type="button" class="au-eye" data-toggle-pw aria-label="Show password">Show</button></div>
+    {% else %}{{ field }}{% endif %}
+    {% for e in field.errors %}<p class="au-err">{{ e }}</p>{% endfor %}
+    {% if field.help_text %}<div class="au-help">{{ field.help_text|safe }}</div>{% endif %}
+</div>
+{% endfor %}

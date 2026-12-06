@@ -1,0 +1,7 @@
+<div class="ra">
+    <button type="button" data-copy="{% url 'file_detail' d.hash_value %}">Copy link</button>
+    {% if d.qr_code %}<a href="{{ d.qr_code.url }}" download>QR</a>{% endif %}
+    <button type="button" data-print-url="{% url 'print_sheet' d.hash_value %}">Print</button>
+    {% if d.explorer_url %}<a href="{{ d.explorer_url }}" target="_blank" rel="noopener">Explorer</a>{% endif %}
+    {% if not d.is_revoked %}<button type="button" class="ra-danger" data-revoke-url="{% url 'revoke_document' d.hash_value %}" data-title="{{ d.title }}">Revoke</button>{% endif %}
+</div>

@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Document</title>
+    <link rel="stylesheet" href="/static/universal.css?v=999">
+</head>
+<body>
+{% include "_header.html" with show_dashboard_link=True %}
+
+    <main class="main-container">
+
+        <section class="hero-section">
+            <div class="hero-text">
+                <h2>Ensure Your Documents Are Authentic</h2>
+                <p>An immutable, blockchain-backed system designed by Team Denver & Friends to prevent document forgery instantly.</p>
+            </div>
+            <img src="{% static 'logo.png' %}" alt="BlockQR System Logo" class="hero-logo">
+        </section>
+
+        <section class="verify-container">
+            <div class="card">
+
+                {% if not result %}
+                    <div class="card-header">
+                        <h2>Verify Your Document Here</h2>
+                        <p>Enter the document code (short code or full hash) and upload the original file. Both are required to verify its legitimacy.</p>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" enctype="multipart/form-data" class="verification-form">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                {{ verify_form.as_p }}
+                                <button type="button" data-qr-scan class="verify-again-btn" style="margin-bottom:12px">Scan QR with camera</button>
+                            </div>
+                            <button type="submit" name="verify_submit" class="verify-btn">Verify Status</button>
+                        </form>
+                    </div>
+
+                {% else %}
+                    <div class="card-header">
+                        <h2>Verification Result</h2>
+                    </div>
+                    <div class="card-body result-box text-center">
+                        {% include "_verify_result.html" %}
+
+                        <div class="action-area">
+                            <a href="{% url 'verify_page' %}" class="verify-again-btn">🔄 Verify Another Document</a>
+                        </div>
+                    </div>
+                {% endif %}
+
+            </div>
+        </section>
+    </main> <footer class="footer">
+        <p>BLOCKCHAIN-ENABLED SECURE DOCUMENT VERIFCATION AND AUTHENTICATION USING QR-CODE</p>
+        <p>Programmers:  Jasai J. Sariego - Backend, Ronnel John P. Martizano - Frontend | Researchers: Denver I. Deza - Reseacher, Dindo R. Soriano - Researcher, Roanna Marie B. Detablan - Documenter
+    </footer>
+<script src="{% static 'qr_scanner.js' %}?v=1"></script>
+</body>
+</html>

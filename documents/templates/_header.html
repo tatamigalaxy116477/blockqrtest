@@ -1,0 +1,87 @@
+{% load static %}
+{# Usage: {% include "_header.html" %}  |  with public=True (login/register)  |  with show_dashboard_link=True (pages without a sidebar) #}
+<style>
+    .bq-header { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 24px; background: #14325c; color: #fff; }
+    .bq-header *, .bq-header *::before, .bq-header *::after { box-sizing: border-box; }
+    .bq-brand { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; }
+    .bq-brand img { height: 42px; width: auto; flex: none; }
+    .bq-brand-name { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; }
+    .bq-brand-sub { display: block; font-size: 12px; line-height: 1.3; opacity: .8; }
+    .bq-right { display: flex; align-items: center; gap: 18px; }
+    .bq-link { color: #fff; font-size: 14px; text-decoration: none; }
+    .bq-link:hover { text-decoration: underline; }
+    .bq-chain { display: flex; align-items: center; gap: 6px; font-size: 12px; opacity: .9; }
+    .bq-dot { width: 9px; height: 9px; border-radius: 50%; background: #a0aec0; }
+    .bq-chain[data-state="ok"] .bq-dot { background: #48bb78; }
+    .bq-chain[data-state="down"] .bq-dot { background: #f56565; }
+    .bq-menu { position: relative; }
+    .bq-menu summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; font-size: 14px; }
+    .bq-menu summary::-webkit-details-marker { display: none; }
+    .bq-menu summary:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
+    .bq-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #14325c; font-weight: 700; text-transform: uppercase; }
+    .bq-pop { position: absolute; right: 0; top: calc(100% + 10px); min-width: 210px; padding: 12px; background: #fff; color: #1a202c; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .15); }
+    .bq-pop strong { display: block; }
+    .bq-pop small { color: #718096; }
+    .bq-pop form { margin: 0; }
+    .bq-pop button { width: 100%; margin-top: 10px; padding: 8px; font: inherit; color: #1a202c; background: #fff; border: 1px solid #cbd5e0; border-radius: 6px; cursor: pointer; }
+    .bq-pop button:hover { background: #f7fafc; }
+    @media (max-width: 640px) {
+        .bq-header { padding: 10px 14px; }
+        .bq-brand-sub, .bq-username, .bq-chain-text { display: none; }
+    }
+</style>
+
+<header class="bq-header">
+    <a class="bq-brand" href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">
+        <img src="{% static 'isu.png' %}" alt="ISUFST logo">
+        <span>
+            <span class="bq-brand-name">BlockQR</span>
+            <span class="bq-brand-sub">ISUFST Dumangas Campus &middot; Registrar</span>
+        </span>
+    </a>
+
+    {% if not public and request.user.is_authenticated %}
+    <div class="bq-right">
+        {% if show_dashboard_link %}<a class="bq-link" href="{% url 'dashboard' %}">Dashboard</a>{% endif %}
+
+        <div class="bq-chain" id="bq-chain" data-state="checking" title="Blockchain network status">
+            <span class="bq-dot"></span><span class="bq-chain-text">Checking network&hellip;</span>
+        </div>
+
+        <details class="bq-menu" id="bq-menu">
+            <summary aria-label="Account menu">
+                <span class="bq-avatar">{{ request.user.username|slice:":1" }}</span>
+                <span class="bq-username">{{ request.user.username }}</span>
+            </summary>
+            <div class="bq-pop">
+                <strong>{{ request.user.username }}</strong>
+                <small>{{ request.user.profile.get_role_display|default:"No role assigned" }}</small>
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Log out</button>
+                </form>
+            </div>
+        </details>
+    </div>
+
+    <script>
+    (function () {
+        var chain = document.getElementById('bq-chain');
+        var text = chain.querySelector('.bq-chain-text');
+        function set(ok) {
+            chain.dataset.state = ok ? 'ok' : 'down';
+            text.textContent = ok ? 'Blockchain connected' : 'Blockchain unreachable';
+        }
+        fetch("{% url 'chain_status' %}", { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) { set(d.ok); })
+            .catch(function () { set(false); });
+
+        var menu = document.getElementById('bq-menu');
+        document.addEventListener('click', function (e) {
+            if (!menu.contains(e.target)) { menu.removeAttribute('open'); }
+        });
+    })();
+    </script>
+    {% endif %}
+</header>

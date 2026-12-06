@@ -1,0 +1,15 @@
+{% extends "auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block heading %}
+<h2>Create account</h2>
+<p class="au-sub">Choose the role that matches what you will do in the system.</p>
+{% endblock %}
+{% block content %}
+<form method="POST">
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="au-msg error">{{ e }}</div>{% endfor %}
+    {% include "_auth_fields.html" %}
+    <button type="submit" class="au-btn">Create account</button>
+</form>
+<p class="au-alt">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity - BlockQR</title>
+    <link rel="stylesheet" href="{% static 'universal.css' %}?v=6">
+    <style>
+        .ac { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+        .ac-crumbs { margin-bottom: 10px; font-size: 13px; color: #718096; } .ac-crumbs a { color: #1a73e8; text-decoration: none; }
+        .ac-pager { display: flex; justify-content: center; gap: 16px; padding: 16px; font-size: 14px; } .ac-pager a { color: #1a73e8; }
+    </style>
+</head>
+<body>
+{% include "_header.html" %}
+<div class="ac">
+    <nav class="ac-crumbs"><a href="{% url 'dashboard' %}">Dashboard</a> / Activity</nav>
+    <section class="dash-panel">
+        <div class="dash-panel-head"><h2>Your activity</h2><span>{{ page_obj.paginator.count }} entries</span></div>
+        <div class="dash-table-wrap">
+            <table class="dash-table">
+                <thead><tr><th>When</th><th>Action</th><th>Document</th><th>Details</th></tr></thead>
+                <tbody>
+                {% for e in page_obj %}
+                    <tr>
+                        <td>{{ e.created_at|date:"M d, Y H:i" }}</td>
+                        <td>{{ e.get_action_display }}</td>
+                        <td>{% if e.document %}<a href="{% url 'file_detail' e.document.hash_value %}">{{ e.document.title }}</a>{% else %}&mdash;{% endif %}</td>
+                        <td>{{ e.detail }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4"><div class="dash-empty"><strong>No activity yet</strong>Uploads, retries, revocations and exports appear here.</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="ac-pager">
+            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+        </nav>
+        {% endif %}
+    </section>
+</div>
+</body>
+</html>

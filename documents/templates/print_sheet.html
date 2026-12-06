@@ -1,0 +1,23 @@
+{% load static %}<div class="ps-page">
+    <img class="ps-logo" src="{% static 'isu.png' %}" alt="ISUFST logo">
+    <h1>ISUFST Dumangas Campus &middot; Registrar</h1>
+    <div class="ps-meta">Document verification sheet</div>
+
+    <h2>{{ doc.title }}</h2>
+    {% if doc.document_type %}<div class="ps-meta">{{ doc.document_type }}</div>{% endif %}
+    <div class="ps-meta"><strong>{{ doc.student_first_name }} {{ doc.student_last_name }}</strong> &middot; ID {{ doc.student_id }}</div>
+    <div class="ps-meta">Issued {{ doc.issued_at|date:"F d, Y" }}</div>
+    {% if doc.is_revoked %}<div class="ps-rev">REVOKED on {{ doc.revoked_at|date:"M d, Y" }}</div>{% endif %}
+
+    {% if doc.qr_code %}<img class="ps-qr" src="{{ doc.qr_code.url }}" alt="QR code">{% endif %}
+    <div class="ps-note">Scan the QR code, or visit the address below, to check that this document is genuine.</div>
+    <div class="ps-url">{{ verify_url }}</div>
+
+    {% if doc.short_code %}
+    <p class="ps-note">Document code</p>
+    <div style="font: 700 22px 'Courier New', monospace; letter-spacing: 2px;">{{ doc.short_code_display }}</div>
+    {% endif %}
+
+    <p class="ps-note">Document fingerprint (SHA-256)</p>
+    <div class="ps-hash">{{ doc.hash_value }}</div>
+</div>

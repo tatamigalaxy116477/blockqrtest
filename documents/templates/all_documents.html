@@ -1,0 +1,228 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Documents</title>
+    <link rel="stylesheet" href="{% static 'universal.css' %}?v=6">
+    <style>
+        /* Self-contained styles for this page (prefixed af- so universal.css can't interfere) */
+        .af-bar { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #e2e8f0; }
+        .af-bar *, .af-bar *::before, .af-bar *::after { box-sizing: border-box; }
+        .af-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .af-bar input.af-search {
+            flex: 1 1 260px; min-width: 0; width: auto; height: auto; margin: 0;
+            padding: 9px 12px; font: inherit; font-size: 14px; color: #1a202c;
+            background: #fff; border: 1px solid #cbd5e0; border-radius: 6px;
+        }
+        .af-bar input.af-search:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; }
+        .af-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+        .af-tab {
+            display: inline-block; padding: 6px 14px; font-size: 13px; font-weight: 600;
+            color: #4a5568; text-decoration: none; background: #fff;
+            border: 1px solid #cbd5e0; border-radius: 999px;
+        }
+        .af-tab:hover { border-color: #1a73e8; color: #1a73e8; }
+        .af-tab.is-active { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+        .af-tab:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+        .af-more summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #1a73e8; width: fit-content; }
+        .af-dates { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+        .af-dates label { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 12px; font-weight: 600; color: #4a5568; }
+        .af-dates input {
+            width: auto; height: auto; margin: 0; padding: 8px 10px; font: inherit; font-size: 14px;
+            color: #1a202c; background: #fff; border: 1px solid #cbd5e0; border-radius: 6px;
+        }
+        .af-crumbs { margin-bottom: 8px; font-size: 13px; color: #718096; }
+        .af-crumbs a { color: #1a73e8; text-decoration: none; }
+        .af-crumbs a:hover { text-decoration: underline; }
+        .af-clear { font-size: 13px; color: #718096; }
+        .af-pager { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 16px; border-top: 1px solid #e2e8f0; font-size: 14px; }
+        .af-pager a, .af-pager .af-off { padding: 6px 14px; border: 1px solid #cbd5e0; border-radius: 6px; text-decoration: none; }
+        .af-pager a { color: #1a73e8; }
+        .af-pager a:hover { background: #eaf2fe; }
+        .af-pager .af-off { color: #a0aec0; border-color: #e2e8f0; }
+        .af-pager .af-page { color: #4a5568; }
+        /* Retry button + inline form (also in dashboard_additions.css) */
+        .dash-inline-form { display: inline; margin: 0 0 0 8px; }
+        .dash-btn-sm { font: inherit; font-size: 12px; font-weight: 600; padding: 3px 10px; border: 1px solid #1a73e8; border-radius: 6px; background: #fff; color: #1a73e8; cursor: pointer; }
+        .dash-btn-sm:hover { background: #eaf2fe; }
+        .dash-btn-sm:disabled { opacity: .7; cursor: wait; }
+        .is-busy { opacity: .75; cursor: wait; }
+        .dash-spinner { display: inline-block; width: 13px; height: 13px; margin-right: 8px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -2px; animation: dash-spin .7s linear infinite; }
+        @keyframes dash-spin { to { transform: rotate(360deg); } }
+        .dash-content > .dash-notice { margin-bottom: 16px; }
+    </style>
+{% include "_actions_css.html" %}
+</head>
+<body>
+
+{% include "_header.html" %}
+
+<div class="dash-layout">
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="dash-sidebar">
+        <div class="dash-nav-label">Menu</div>
+
+        <a href="{% url 'dashboard' %}" class="dash-nav-item">
+            <svg class="dash-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+            Dashboard
+        </a>
+        <a href="{% url 'dashboard' %}" class="dash-nav-item">
+            <svg class="dash-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Document
+        </a>
+        <a href="{% url 'all_documents' %}" class="dash-nav-item active">
+            <svg class="dash-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+            All Documents
+        </a>
+        <a href="{% url 'activity_log' %}" class="dash-nav-item">
+            <svg class="dash-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            Activity
+        </a>
+    </aside>
+
+    <!-- ========== CONTENT ========== -->
+    <main class="dash-content">
+
+        <nav class="af-crumbs" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Dashboard</a> <span aria-hidden="true">/</span> <span aria-current="page">All Documents</span>
+        </nav>
+
+        <div class="dash-page-head">
+            <div>
+                <h1>All Documents</h1>
+                <p>Search and filter every document you have issued.</p>
+            </div>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="dash-notice {% if message.tags == 'error' %}dash-notice-bad{% elif message.tags == 'success' %}dash-notice-ok{% else %}dash-notice-warn{% endif %}" role="status">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        <section class="dash-panel">
+
+            <form method="GET" action="{% url 'all_documents' %}" class="af-bar">
+                <div class="af-row">
+                    <input type="search" name="q" value="{{ q }}" class="af-search"
+                           placeholder="Search by student name, student ID or title" aria-label="Search documents">
+                    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+                    <button type="submit" class="dash-btn">Search</button>
+                    {% if has_filters %}<a href="{% url 'all_documents' %}" class="af-clear">Clear all</a>{% endif %}
+                    <a href="{% url 'export_csv' %}{% if querystring %}?{{ querystring }}{% endif %}" class="dash-btn-ghost">Export CSV</a>
+                </div>
+
+                <div class="af-tabs" role="group" aria-label="Filter by blockchain status">
+                    {% for tab in tabs %}
+                    <a href="{{ tab.url }}" class="af-tab{% if tab.active %} is-active{% endif %}"{% if tab.active %} aria-current="true"{% endif %}>{{ tab.label }}</a>
+                    {% endfor %}
+                </div>
+
+                <details class="af-more"{% if date_from or date_to %} open{% endif %}>
+                    <summary>Date range</summary>
+                    <div class="af-dates">
+                        <label>From <input type="date" name="date_from" value="{{ date_from }}"></label>
+                        <label>To <input type="date" name="date_to" value="{{ date_to }}"></label>
+                    </div>
+                </details>
+            </form>
+
+            <div class="dash-panel-head">
+                <h2>Documents</h2>
+                <span>
+                    {% if has_filters %}
+                        {{ page_obj.paginator.count }} of {{ total_all }} match
+                    {% else %}
+                        {{ total_all }} total
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="dash-table-wrap">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Student</th>
+                            <th>Student ID</th>
+                            <th>Date</th>
+                            <th>Blockchain</th>
+                            <th>QR</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for d in page_obj %}
+                        <tr>
+                            <td><a href="{% url 'file_detail' d.hash_value %}">{{ d.title }}</a></td>
+                            <td>{{ d.student_first_name }} {{ d.student_last_name }}</td>
+                            <td>{{ d.student_id }}</td>
+                            <td>{{ d.issued_at|date:"M d, Y" }}</td>
+                            <td>
+                                <span class="dash-badge dash-badge-{{ d.chain_status }}">{{ d.get_chain_status_display }}</span>
+                                {% if d.is_revoked %}<span class="dash-badge dash-badge-revoked">Revoked</span>{% endif %}
+                                {% if d.chain_status != 'confirmed' %}
+                                <form method="POST" action="{% url 'retry_registration' d.hash_value %}" class="dash-inline-form" data-busy-text="Retrying&hellip;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="dash-btn-sm">Retry</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                            <td>{% if d.qr_code %}<img class="dash-qr" src="{{ d.qr_code.url }}" alt="QR">{% endif %}</td>
+                            <td>{% include "_row_actions.html" %}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7">
+                                <div class="dash-empty">
+                                    {% if has_filters %}
+                                        <strong>No documents match these filters</strong>
+                                        Try a different name or date range, or <a href="{% url 'all_documents' %}">clear the filters</a>.
+                                    {% else %}
+                                        <strong>No documents yet</strong>
+                                        Upload your first document from the dashboard.
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="af-pager" aria-label="Pagination">
+                {% if page_obj.has_previous %}
+                <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" rel="prev">Previous</a>
+                {% else %}
+                <span class="af-off">Previous</span>
+                {% endif %}
+
+                <span class="af-page">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+                {% if page_obj.has_next %}
+                <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}" rel="next">Next</a>
+                {% else %}
+                <span class="af-off">Next</span>
+                {% endif %}
+            </nav>
+            {% endif %}
+        </section>
+
+    </main>
+</div>
+
+{% include "_doc_modals.html" %}
+
+<footer class="footer">
+    <p>BLOCKCHAIN-ENABLED SECURE DOCUMENT VERIFCATION AND AUTHENTICATION USING QR-CODE</p>
+    <p>Programmers:  Jasai J. Sariego - Backend, Ronnel John P. Martizano - Frontend | Researchers: Denver I. Deza - Reseacher, Dindo R. Soriano - Researcher, Roanna Marie B. Detablan - Documenter
+</footer>
+
+<script src="{% static 'dash_forms.js' %}"></script>
+</body>
+</html>

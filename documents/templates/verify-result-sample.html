@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify Document — Sample</title>
+<style>
+
+/*GLOBAL STYLES & SOLID COBALT TECH BACKGROUND*/
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    background-color: #101f33;
+    color: #ffffff;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+/* HEADER & NAVIGATION BAR LAYOUT*/
+
+.header {
+    background-color: #1a73e8;
+    color: white;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.header h1 {
+    font-size: 20px;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.dashboard-link {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: background 0.2s ease;
+}
+
+.dashboard-link:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/*CORE RESPONSIVE TWO-COLUMN GRID SYSTEM*/
+
+.main-container {
+    display: flex;
+    max-width: 1200px;
+    width: 100%;
+    margin: 60px auto;
+    padding: 0 20px;
+    gap: 50px;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    flex: 1;
+}
+
+.hero-section {
+    flex: 1;
+    max-width: 550px;
+    text-align: left;
+}
+
+.hero-text h2 {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #ffffff !important;
+    margin-bottom: 20px;
+}
+
+.hero-text p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #cbd5e0 !important;
+    margin-bottom: 30px;
+}
+
+.verify-container {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+    max-width: 500px;
+    width: 100%;
+}
+
+.card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    padding: 35px 30px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.card-header h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1a202c;
+    margin: 0 0 8px 0;
+}
+
+/* ACTION INTERFACE & VERIFICATION STATES*/
+
+.verify-again-btn {
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+    width: 100% !important;
+    background: #1a73e8 !important;
+    color: #ffffff !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    padding: 14px 20px !important;
+    border: none !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    transition: background 0.2s ease !important;
+    box-sizing: border-box !important;
+}
+
+.verify-again-btn:hover {
+    background: #155cb4 !important;
+}
+
+.result-box {
+    text-align: center !important;
+}
+
+.status-badge {
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.authentic-status {
+    background-color: #f0fff4;
+    border: 1px solid #c6f6d5;
+    color: #22543d;
+}
+
+.forged-status {
+    background-color: #fff5f5;
+    border: 1px solid #fed7d7;
+    color: #742a2a;
+}
+
+.info-status {
+    background-color: #fffaf0;
+    border: 1px solid #feebc8;
+    color: #7b341e;
+}
+
+.status-icon {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.document-details {
+    background-color: #f7fafc;
+    padding: 15px;
+    border-radius: 6px;
+    text-align: left;
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.document-details p {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    color: #4a5568;
+}
+
+.document-details p:last-child {
+    margin: 0;
+}
+
+.hash-text {
+    word-break: break-all;
+    background: #edf2f7;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: SFMono-Regular, Consolas, Monaco, monospace;
+    font-size: 12px;
+    color: #2d3748;
+}
+
+/* GLOBAL FOOTER STRIP*/
+
+.footer {
+    background-color: #3388f7;
+    color: #e9edf1;
+    text-align: center;
+    padding: 20px;
+    font-size: 13px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: auto;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.footer p {
+    margin: 0;
+}
+
+/* SAMPLE-ONLY SWITCHER (remove for production use) */
+
+.sample-switcher {
+    position: fixed;
+    top: 100px;
+    right: 20px;
+    background: rgba(0,0,0,0.4);
+    padding: 10px;
+    border-radius: 8px;
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+}
+
+.sample-switcher button {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.sample-switcher button.active {
+    background: #1a73e8;
+    border-color: #1a73e8;
+}
+
+.state { display: none; }
+.state.active { display: block; }
+
+@media (max-width: 900px) {
+    .main-container { flex-direction: column; }
+    .verify-container { justify-content: center; max-width: 500px; }
+    .sample-switcher { position: static; margin: 0 auto 20px; justify-content: center; flex-wrap: wrap; }
+}
+
+</style>
+</head>
+<body>
+
+    <header class="header">
+        <h1>This System is made for ISUFST Dumangas Campus Registrar</h1>
+        <div class="nav">
+            <a href="#" class="dashboard-link">Dashboard</a>
+            <a href="#" class="dashboard-link">Logout</a>
+        </div>
+    </header>
+
+    <div class="sample-switcher">
+        <button class="active" onclick="showState('authentic', this)">Authentic</button>
+        <button onclick="showState('forged', this)">Forged</button>
+        <button onclick="showState('unregistered', this)">Unregistered</button>
+    </div>
+
+    <main class="main-container">
+
+        <section class="hero-section">
+            <div class="hero-text">
+                <h2>Ensure Your Documents Are Authentic</h2>
+                <p>An immutable, blockchain-backed system designed by Team Denver & Friends to prevent document forgery instantly.</p>
+            </div>
+        </section>
+
+        <section class="verify-container">
+            <div class="card">
+
+                <!-- AUTHENTIC STATE -->
+                <div class="state active" id="state-authentic">
+                    <div class="card-header">
+                        <h2>Verification Result</h2>
+                    </div>
+                    <div class="card-body result-box text-center">
+                        <div class="status-badge authentic-status">
+                            <span class="status-icon">✓</span>
+                            <h3>Document is Authentic</h3>
+                        </div>
+                        <div class="document-details">
+                            <p><strong>Document Title:</strong> Diploma — BS Information Technology</p>
+                            <p><strong>Student:</strong> Maria Santos Reyes (ID: 2022-04871)</p>
+                            <p><strong>Document Hash:</strong> <code class="hash-text">a17f9c2e6b3d8041f5a29e7c1b4d6f83e0a5c9b2d7e1f4a6c8b0d3e5f7a9c1b2</code></p>
+                            <p><strong>Issued:</strong> Aug 14, 2026 09:32</p>
+                        </div>
+                        <div class="action-area">
+                            <a href="#" class="verify-again-btn">🔄 Verify Another Document</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FORGED STATE -->
+                <div class="state" id="state-forged">
+                    <div class="card-header">
+                        <h2>Verification Result</h2>
+                    </div>
+                    <div class="card-body result-box text-center">
+                        <div class="status-badge forged-status">
+                            <span class="status-icon">✗</span>
+                            <h3>Warning: Document Forged</h3>
+                        </div>
+                        <div class="document-details">
+                            <p><strong>Document Title:</strong> Transcript of Records</p>
+                            <p><strong>Student:</strong> Jasai Sariego (ID: 2021-01923)</p>
+                            <p><strong>Expected Hash:</strong> <code class="hash-text">e3800c938988a09a116711c83327c079aa4e309909561e05bf627b30a67368c7</code></p>
+                            <p><strong>Uploaded File Hash:</strong> <code class="hash-text">9b21f0d4c8e6a3125f7b9d2e4a6c8b0d3f5a7c9e1b4d6f8a0c2e5b7d9f1a3c5e</code></p>
+                        </div>
+                        <div class="action-area">
+                            <a href="#" class="verify-again-btn">🔄 Verify Another Document</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UNREGISTERED STATE -->
+                <div class="state" id="state-unregistered">
+                    <div class="card-header">
+                        <h2>Verification Result</h2>
+                    </div>
+                    <div class="card-body result-box text-center">
+                        <div class="status-badge info-status">
+                            <h3>Record Found — Upload file to verify</h3>
+                        </div>
+                        <div class="document-details">
+                            <p><strong>System Status:</strong> <span style="color: #742a2a; font-weight: bold;">Unregistered Hash Code</span></p>
+                            <p><strong>Timestamp:</strong> <span style="color: #a0aec0; font-style: italic;">N/A (Document not found in blockchain ledger)</span></p>
+                        </div>
+                        <div class="action-area">
+                            <a href="#" class="verify-again-btn">🔄 Verify Another Document</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 | Blockchain-Enabled Web Based Verification System with QR Code</p>
+    </footer>
+
+    <script>
+        function showState(name, btn) {
+            document.querySelectorAll('.state').forEach(el => el.classList.remove('active'));
+            document.getElementById('state-' + name).classList.add('active');
+            document.querySelectorAll('.sample-switcher button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+    </script>
+
+</body>
+</html>

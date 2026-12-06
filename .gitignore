@@ -1,0 +1,7 @@
+.env
+media/
+__pycache__/
+*.pyc
+ganache-data/
+.neon
+node_modules/

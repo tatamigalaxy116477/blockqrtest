@@ -1,0 +1,50 @@
+{% if not result %}<div class="status-badge info-status"><h3>Enter a valid hash or choose a file to verify.</h3></div>{% endif %}
+{% if result == "Authentic" %}
+                            <div class="status-badge authentic-status">
+                                <span class="status-icon">✓</span>
+                                <h3>Document is Authentic</h3>
+                            </div>
+                        {% elif result == "Forged" %}
+                            <div class="status-badge forged-status">
+                                <span class="status-icon">✗</span>
+                                <h3>Warning: Document Forged</h3>
+                            </div>
+                        {% elif result == "Revoked" %}
+                            <div class="status-badge forged-status">
+                                <span class="status-icon">&#10007;</span>
+                                <h3>Document Revoked</h3>
+                            </div>
+                        {% else %}
+                            <div class="status-badge info-status">
+                                <h3>{{ result }}</h3>
+                            </div>
+                        {% endif %}
+
+                        {% if matched_file.is_revoked %}
+                            <div class="document-details">
+                                <p><strong>Revoked on:</strong> {{ matched_file.revoked_at|date:"M d, Y" }}</p>
+                                <p><strong>Reason:</strong> {{ matched_file.revoked_reason }}</p>
+                            </div>
+                        {% endif %}
+
+                        {% if chain %}
+                            <div class="document-details">
+                                <p><strong>Document Hash:</strong> <code class="hash-text">{{ chain.hash }}</code></p>
+                                <p><strong>Registered on Blockchain:</strong> {{ chain.timestamp|date:"M d, Y H:i" }}</p>
+                                <p><strong>Registrar Wallet:</strong> <code class="hash-text">{{ chain.issuer }}</code></p>
+                                {% if matched_file and matched_file.chain_tx_hash %}
+                                <p><strong>Transaction:</strong> <code class="hash-text">{{ matched_file.chain_tx_hash }}</code></p>
+                                {% endif %}
+                            </div>
+                        {% elif matched_file %}
+                            <div class="document-details">
+                                <p><strong>Document Hash:</strong> <code class="hash-text">{{ matched_file.hash_value }}</code></p>
+                                <p><strong>Timestamp:</strong> {{ matched_file.issued_at|date:"M d, Y H:i" }}</p>
+                                <p><strong>Blockchain Status:</strong> {{ matched_file.get_chain_status_display }}</p>
+                            </div>
+                        {% else %}
+                            <div class="document-details">
+                                <p><strong>System Status:</strong> <span style="color: #742a2a; font-weight: bold;">Unregistered Hash Code</span></p>
+                                <p><strong>Timestamp:</strong> <span style="color: #a0aec0; font-style: italic;">N/A (not found in blockchain ledger)</span></p>
+                            </div>
+                        {% endif %}

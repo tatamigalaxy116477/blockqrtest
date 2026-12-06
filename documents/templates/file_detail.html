@@ -1,0 +1,109 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ file.title }} - BlockQR</title>
+    <style>
+        body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f4f6fa; color: #1a202c; }
+        .fd, .fd * { box-sizing: border-box; }
+        .fd { max-width: 720px; margin: 28px auto; padding: 0 16px; }
+        .fd-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; box-shadow: 0 10px 30px rgba(20,50,92,.08); }
+        .fd h1 { margin: 0 0 4px; font-size: 24px; }
+        .fd-sub { margin: 0 0 18px; color: #718096; font-size: 14px; }
+        .fd-banner { margin-bottom: 20px; padding: 12px 16px; border-radius: 8px; font-weight: 600; font-size: 15px; }
+        .fd-ok { background: #eafaf0; color: #166534; } .fd-wait { background: #fff7e0; color: #8a5a00; }
+        .fd-bad { background: #fdecea; color: #b91c1c; }
+        .fd dl { display: grid; grid-template-columns: 160px 1fr; gap: 10px 16px; margin: 0; font-size: 14px; }
+        .fd dt { color: #718096; } .fd dd { margin: 0; word-break: break-word; }
+        .fd code { font-size: 12px; word-break: break-all; }
+        .fd-qr { margin-top: 24px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+        .fd-qr img { width: 160px; height: 160px; }
+        .fd-links a { display: block; margin-bottom: 8px; color: #1a73e8; font-weight: 600; text-decoration: none; }
+
+        /* grades section */
+        .fd-grades { margin-top: 24px; }
+        .fd-grades h2 { margin: 0 0 10px; font-size: 16px; }
+        .fd-grades table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .fd-grades th, .fd-grades td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        .fd-grades th { color: #718096; font-weight: 600; }
+        .fd-gate label { display: block; margin-bottom: 8px; font-size: 14px; }
+        .fd-gate input { padding: 9px 12px; font: inherit; border: 1px solid #cbd5e0; border-radius: 8px; }
+        .fd-gate button { padding: 9px 16px; font: 600 14px system-ui, sans-serif; color: #fff; background: #14325c; border: 0; border-radius: 8px; cursor: pointer; }
+        .fd-gate .fd-err { color: #b91c1c; font-size: 13px; margin: 6px 0 0; }
+
+        @media (max-width: 520px) { .fd dl { grid-template-columns: 1fr; gap: 2px; } .fd dd { margin-bottom: 10px; } }
+    </style>
+</head>
+<body>
+{% include "_header.html" %}
+<main class="fd">
+    <div class="fd-card">
+        <h1>{{ file.title }}</h1>
+        <p class="fd-sub">{% if file.document_type %}{{ file.document_type }} &middot; {% endif %}Issued {{ file.issued_at|date:"M d, Y" }}</p>
+
+        {% if file.is_revoked %}
+            <div class="fd-banner fd-bad" role="alert">Revoked on {{ file.revoked_at|date:"M d, Y" }}. Reason: {{ file.revoked_reason }}</div>
+        {% elif file.chain_status == 'confirmed' %}
+            <div class="fd-banner fd-ok">Recorded on the blockchain</div>
+        {% elif file.chain_status == 'pending' %}
+            <div class="fd-banner fd-wait">Waiting for blockchain confirmation</div>
+        {% else %}
+            <div class="fd-banner fd-bad">Not yet recorded on the blockchain</div>
+        {% endif %}
+
+        <dl>
+            <dt>Student</dt><dd>{{ file.student_first_name }} {{ file.student_last_name }}</dd>
+            {% if request.user.is_authenticated %}
+            <dt>Student ID</dt><dd>{{ file.student_id }}</dd>
+            {% if file.description %}<dt>Description</dt><dd>{{ file.description }}</dd>{% endif %}
+            <dt>Issued by</dt><dd>{{ file.issued_by|default:"Unknown" }}</dd>
+            {% endif %}
+            <dt>Document hash</dt><dd><code>{{ file.hash_value }}</code></dd>
+            {% if file.chain_tx_hash %}
+            <dt>Transaction</dt><dd><code>{{ file.chain_tx_hash }}</code>{% if explorer_url %} (<a href="{{ explorer_url }}" target="_blank" rel="noopener">view on explorer</a>){% endif %}</dd>
+            <dt>Block</dt><dd>{{ file.chain_block_number }}</dd>
+            {% endif %}
+        </dl>
+
+        {% if file.grades %}
+        <div class="fd-grades">
+            <h2>Grades</h2>
+            {% if show_grades %}
+                {% if file.grades %}
+                <table>
+                    <tr><th>Subject</th><th>Grade</th></tr>
+                    {% for g in file.grades %}
+                    <tr><td>{{ g.subject }}</td><td>{{ g.grade }}</td></tr>
+                    {% endfor %}
+                </table>
+                <p class="fd-sub" style="margin-top:10px">These grades were entered by the registrar in this system. They are not part of the blockchain-verified file, so verify the original file to confirm the document itself.</p>
+                {% else %}
+                <p class="fd-sub">No grades were recorded for this document.</p>
+                {% endif %}
+            {% else %}
+                <form method="post" class="fd-gate">
+                    {% csrf_token %}
+                    <label for="code">Enter the short code printed on the verification sheet to see the grades:</label>
+                    <input id="code" name="code" maxlength="12" autocomplete="off" required placeholder="K7M2-9QXA">
+                    <button type="submit">Show grades</button>
+                    {% if code_error %}<p class="fd-err">{{ code_error }}</p>{% endif %}
+                </form>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if file.qr_code or is_owner %}
+        <div class="fd-qr">
+            {% if file.qr_code %}<img src="{{ file.qr_code.url }}" alt="QR code for this document">{% endif %}
+            <div class="fd-links">
+                {% if file.qr_code %}<a href="{{ file.qr_code.url }}" download>Download QR code</a>{% endif %}
+                {# only the issuer can download the original file, so verifiers can't skip the file check #}
+                {% if is_owner and file.file %}<a href="{{ file.file.url }}">Download original file</a>{% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</main>
+</body>
+</html>

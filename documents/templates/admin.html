@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/static/universal.css?v=999">
+    
+
+</head>
+
+<body>
+
+    <img src="{% static 'isu.png' %}" class="hero-logo" style="max-width: 320px; width: 100%;" alt="Isufst Logo">
+
+
+<header class="header">
+    <div class="header-brand">
+        <h1>This System is made for ISUFST Dumangas Campus Registrar</h1>
+    </div>
+    <div class="nav">
+        <img src="{% static 'isu.png' %}" class="header-logo" alt="ISUFST Logo">
+        <a href="{% url 'dashboard' %}" class="dashboard-link">Dashboard</a>
+        <a href="{% url 'logout' %}" class="dashboard-link">Logout</a>
+    </div>
+</header>
+
+
+</body>
+</html>

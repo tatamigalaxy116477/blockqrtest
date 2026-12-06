@@ -1,0 +1,113 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sign in{% endblock %} - BlockQR</title>
+    <style>
+        :root { --au-navy: #14325c; --au-blue: #1a73e8; --au-ink: #1a202c; --au-mute: #718096; --au-line: #cbd5e0; }
+        .au-shell, .au-shell *, .au-shell *::before, .au-shell *::after { box-sizing: border-box; }
+        body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--au-ink); background: #f4f6fa; }
+        .au-shell { display: grid; grid-template-columns: minmax(320px, 5fr) 6fr; min-height: 100vh; }
+
+        /* brand panel */
+        .au-brand { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 48px clamp(28px, 5vw, 72px); background: var(--au-navy); color: #fff; }
+        .au-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+        .au-brand::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(20,50,92,.82), rgba(20,50,92,.62) 45%, rgba(20,50,92,.88)); }
+        .au-brand > :not(.au-video) { position: relative; z-index: 2; }
+        .au-brand img { width: 84px; height: auto; }
+        .au-brand h1 { margin: 0; font-size: 34px; line-height: 1.1; }
+        .au-brand .au-tag { margin: 8px 0 0; max-width: 34ch; font-size: 16px; line-height: 1.5; opacity: .85; }
+        .au-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 14px; max-width: 38ch; }
+        .au-steps li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; font-size: 15px; line-height: 1.45; }
+        .au-steps li::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; font-weight: 700; font-size: 13px; }
+
+        /* form side */
+        .au-main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 32px 20px; }
+        .au-card { width: 100%; max-width: 440px; padding: 36px 32px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 10px 30px rgba(20, 50, 92, .08); }
+        .au-card h2 { margin: 0 0 4px; font-size: 26px; }
+        .au-sub { margin: 0 0 22px; color: var(--au-mute); font-size: 15px; }
+        .au-msg { margin: 0 0 14px; padding: 10px 14px; border-radius: 6px; font-size: 14px; background: #eef2f7; color: #334155; }
+        .au-msg.error { background: #fdecea; color: #b91c1c; }
+        .au-msg.success { background: #eafaf0; color: #166534; }
+
+        .au-field { margin-bottom: 16px; }
+        .au-field label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+        .au-field input:not([type=checkbox]), .au-field select {
+            display: block; width: 100%; height: auto; margin: 0; padding: 11px 12px; font: inherit; font-size: 15px;
+            color: var(--au-ink); background: #fff; border: 1px solid var(--au-line); border-radius: 8px;
+        }
+        .au-field input:focus-visible, .au-field select:focus-visible { outline: 2px solid var(--au-blue); outline-offset: 1px; border-color: var(--au-blue); }
+        .au-pw { position: relative; }
+        .au-pw input { padding-right: 64px !important; }
+        .au-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 600; color: var(--au-blue); background: none; border: 0; cursor: pointer; }
+        .au-err { margin: 6px 0 0; font-size: 13px; color: #b91c1c; }
+        .au-help { margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--au-mute); }
+        .au-help ul { margin: 0; padding-left: 18px; }
+
+        .au-btn { display: block; width: 100%; margin-top: 8px; padding: 12px; font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: var(--au-navy); border: 0; border-radius: 8px; cursor: pointer; }
+        .au-btn:hover { background: #0f2747; }
+        .au-btn:focus-visible { outline: 2px solid var(--au-blue); outline-offset: 2px; }
+        .au-alt { margin: 22px 0 0; text-align: center; font-size: 14px; color: var(--au-mute); }
+        .au-alt a { color: var(--au-blue); font-weight: 600; text-decoration: none; }
+        .au-alt a:hover { text-decoration: underline; }
+        .au-foot { margin: 0; font-size: 12px; color: var(--au-mute); text-align: center; }
+
+        @media (max-width: 860px) {
+            .au-shell { grid-template-columns: 1fr; }
+            .au-brand { flex-direction: row; align-items: center; padding: 18px 20px; gap: 14px; }
+            .au-brand img { width: 52px; }
+            .au-brand h1 { font-size: 22px; }
+            .au-brand .au-tag, .au-steps { display: none; }
+            .au-card { padding: 28px 22px; }
+        }
+    </style>
+</head>
+<body>
+<div class="au-shell">
+    <aside class="au-brand">
+        <video class="au-video" id="au-video" src="{% static 'video.mp4' %}" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+        <img src="{% static 'isu.png' %}" alt="ISUFST logo">
+        <div>
+            <h1>BlockQR</h1>
+            <p class="au-tag">Document verification for the ISUFST Dumangas Campus Registrar.</p>
+        </div>
+        <ol class="au-steps">
+            <li>The registrar uploads an academic document.</li>
+            <li>Its digital fingerprint is recorded on the blockchain.</li>
+            <li>Anyone with the QR code or the original file can check it is genuine.</li>
+        </ol>
+    </aside>
+
+    <main class="au-main">
+        <div class="au-card">
+            {% block heading %}{% endblock %}
+            {% for message in messages %}
+            <div class="au-msg {{ message.tags }}" role="status">{{ message }}</div>
+            {% endfor %}
+            {% block content %}{% endblock %}
+        </div>
+        <p class="au-foot">&copy; 2026 | Blockchain-Enabled Web Based Verification System with QR Code</p>
+    </main>
+</div>
+<script>
+(function () {
+    var v = document.getElementById('au-video');
+    if (!v) { return; }
+    // Phones show only a small banner: skip the download entirely.
+    if (window.matchMedia('(max-width: 860px)').matches) { v.remove(); return; }
+    // Respect "reduce motion": keep the still navy panel instead.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); v.remove(); }
+})();
+document.querySelectorAll('[data-toggle-pw]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var input = btn.parentElement.querySelector('input');
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Hide' : 'Show';
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+});
+</script>
+</body>
+</html>

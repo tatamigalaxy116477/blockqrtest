@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Document</title>
+    <link rel="stylesheet" href="/static/universal.css?v=999">
+</head>
+<body>
+<header class="header">
+    <div class="header-brand">
+        <h1>This System is made for ISUFST Dumangas Campus Registrar</h1>
+    </div>
+    <div class="nav">
+        <img src="{% static 'isu.png' %}" class="header-logo" alt="ISUFST Logo">
+        <a href="{% url 'dashboard' %}" class="dashboard-link">Dashboard</a>
+        <a href="{% url 'logout' %}" class="dashboard-link">Logout</a>
+    </div>
+</header>
+
+    <main class="main-container">
+
+        <section class="hero-section">
+            <div class="hero-text">
+                <h2>Make Sure That Your Documents are not Forged</h2>
+                <p>This is a capstone project of Team Denver & Friends that would help you know if your document is Forged or Legit in a matter of seconds.</p>
+            </div>
+            <img src="/static/logo.png" alt="BlockQR System Logo" class="hero-logo">
+        </section>
+
+        <section class="verify-container">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Upload your files here</h2>
+                    <p style="font-size: 13px; color: #718096; margin-top: 5px;">
+                        Please take note that you can only upload diploma, TOR, Certificate and Academic Record
+                    </p>
+                </div>
+
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" class="upload-form-layout">
+                        {% csrf_token %}
+
+                        <div class="form-wrapper-group">
+                            {{ form.as_p }}
+                        </div>
+
+                        <button type="submit" class="verify-btn" style="margin-top: 15px;">Upload Document</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        {% if messages %}
+        <section class="verify-container"><div class="card"><div class="card-body">
+            {% for m in messages %}<p>{{ m }}</p>{% endfor %}
+        </div></div></section>
+        {% endif %}
+
+        {% if file %}
+        <section class="verify-container"><div class="card"><div class="card-body">
+            <h3>{{ file.title }} &mdash; {{ file.student_first_name }} {{ file.student_last_name }}</h3>
+            <p><strong>Hash:</strong> <code class="hash-text">{{ file.hash_value }}</code></p>
+            <p><strong>Blockchain:</strong> {{ file.get_chain_status_display }}
+               {% if file.chain_tx_hash %}(block {{ file.chain_block_number }}){% endif %}</p>
+            {% if file.qr_code %}<img src="{{ file.qr_code.url }}" alt="QR Code" width="200">{% endif %}
+        </div></div></section>
+        {% endif %}
+
+    </main>
+
+    <footer class="footer">
+        <p>BLOCKCHAIN-ENABLED SECURE DOCUMENT VERIFCATION AND AUTHENTICATION USING QR-CODE</p>
+        <p>Programmers:  Jasai J. Sariego - Backend, Ronnel John P. Martizano - Frontend | Researchers: Denver I. Deza - Reseacher, Dindo R. Soriano - Researcher, Roanna Marie B. Detablan - Documenter
+    </footer>
+</body>
+</html>

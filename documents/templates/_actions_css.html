@@ -1,0 +1,31 @@
+<style>
+    .ra { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
+    .ra a, .ra button { padding: 0; font: inherit; font-weight: 600; color: #1a73e8; background: none; border: 0; text-decoration: none; cursor: pointer; }
+    .ra a:hover, .ra button:hover { text-decoration: underline; }
+    .ra .ra-danger { color: #b91c1c; }
+    .dash-badge-revoked { background: #fdecea; color: #b91c1c; }
+</style>
+<style>
+    /* Print + revoke pop-ups */
+    #print-modal { width: min(560px, 95vw); }
+    .pm-preview { max-height: 60vh; overflow: auto; padding: 8px; background: #eef1f6; border-radius: 8px; text-align: center; }
+    .pm-preview .ps-page { zoom: .5; }
+    .ps-page { width: 210mm; padding: 18mm; background: #fff; box-sizing: border-box; text-align: center; font-family: Georgia, "Times New Roman", serif; color: #111; }
+    .ps-page img.ps-logo { height: 70px; }
+    .ps-page h1 { margin: 10px 0 2px; font-size: 20px; } .ps-page h2 { margin: 28px 0 4px; font-size: 26px; }
+    .ps-meta { margin: 6px 0; font-size: 15px; }
+    .ps-qr { width: 62mm; height: 62mm; margin: 24px 0 8px; }
+    .ps-url, .ps-hash { font-family: "Courier New", monospace; font-size: 11px; word-break: break-all; }
+    .ps-note { margin-top: 18px; font-size: 13px; color: #444; }
+    .ps-rev { margin-top: 16px; font: 700 16px system-ui, sans-serif; color: #b91c1c; }
+    .rv-field label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
+    .rv-field textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; font: inherit; font-size: 14px; border: 1px solid #cbd5e0; border-radius: 8px; }
+    .rv-danger { color: #fff; background: #b91c1c; border: 0; }
+    #print-area { display: none; }
+    @page { size: A4; margin: 18mm; }
+    @media print {
+        body.is-printing > *:not(#print-area) { display: none !important; }
+        body.is-printing #print-area { display: block; }
+        body.is-printing .ps-page { width: auto; padding: 0; }
+    }
+</style>

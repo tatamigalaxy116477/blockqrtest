@@ -1,0 +1,399 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{% static 'universal.css' %}?v=6">
+{% include "_actions_css.html" %}
+</head>
+<body>
+
+{% include "_header.html" %}
+
+<div class="dash-layout">
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="dash-sidebar">
+        <div class="dash-nav-label">Menu</div>
+
+        <a href="{% url 'dashboard' %}" class="dash-nav-item active">
+            <svg class="dash-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+            Dashboard
+        </a>
+
+        {% if role == 'uploader' %}
+        <a href="{% url 'upload_file' %}" class="dash-nav-item" data-open-modal="upload-modal">
+            <svg class="dash-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Document
+        </a>
+        <a href="{% url 'all_documents' %}" class="dash-nav-item">
+            <svg class="dash-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+            All Documents
+        </a>
+        <a href="{% url 'activity_log' %}" class="dash-nav-item">
+            <svg class="dash-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            Activity
+        </a>
+        {% elif role == 'verifier' %}
+        <a href="{% url 'verify_page' %}" class="dash-nav-item" data-open-modal="verify-modal">
+            <svg class="dash-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            Verify Document
+        </a>
+        {% endif %}
+    </aside>
+
+    <!-- ========== CONTENT ========== -->
+    <main class="dash-content">
+
+        <div class="dash-page-head">
+            <div>
+                <h1>Welcome back, {{ request.user.username }}</h1>
+                {% if role == 'uploader' %}
+                <p>
+                    {% if not total %}Upload your first document to get started.
+                    {% elif confirmed == total %}All {{ total }} document{{ total|pluralize }} confirmed on the blockchain.
+                    {% else %}{{ confirmed }} of {{ total }} document{{ total|pluralize }} confirmed on the blockchain{% if pending %}, {{ pending }} waiting for confirmation{% endif %}.{% endif %}
+                </p>
+                {% else %}
+                <p>Check whether a document is genuine in a matter of seconds.</p>
+                {% endif %}
+            </div>
+            {% if role == 'uploader' %}
+            <a href="{% url 'upload_file' %}" class="dash-btn" data-open-modal="upload-modal">+ Upload Document</a>
+            {% elif role == 'verifier' %}
+            <a href="{% url 'verify_page' %}" class="dash-btn" data-open-modal="verify-modal">Verify Document</a>
+            {% endif %}
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="dash-notice {% if message.tags == 'error' %}dash-notice-bad{% elif message.tags == 'success' %}dash-notice-ok{% else %}dash-notice-warn{% endif %}" role="status">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        {% if role == 'uploader' and failed %}
+        <div class="dash-notice dash-notice-bad" role="alert">
+            {{ failed }} document{{ failed|pluralize }} {{ failed|pluralize:"isn't,aren't" }} on the blockchain yet.
+            <a href="{% url 'all_documents' %}?status=failed">Review and retry</a>
+        </div>
+        {% endif %}
+
+        {% if role == 'uploader' %}
+
+        <section class="dash-stats">
+            <a class="dash-stat dash-stat-link" href="{% url 'all_documents' %}">
+                <div class="dash-stat-label">Total Uploads</div>
+                <div class="dash-stat-value">{{ total }}</div>
+                <div class="dash-stat-note">All documents you issued</div>
+            </a>
+            <a class="dash-stat dash-stat-link" href="{% url 'all_documents' %}?status=confirmed">
+                <div class="dash-stat-label">Confirmed</div>
+                <div class="dash-stat-value">{{ confirmed }}</div>
+                <div class="dash-stat-note">Recorded on the blockchain</div>
+            </a>
+            <a class="dash-stat dash-stat-link" href="{% url 'all_documents' %}?status=pending">
+                <div class="dash-stat-label">Pending</div>
+                <div class="dash-stat-value">{{ pending }}</div>
+                <div class="dash-stat-note">Waiting for confirmation</div>
+            </a>
+            <a class="dash-stat dash-stat-link" href="{% url 'all_documents' %}?status=failed">
+                <div class="dash-stat-label">Failed</div>
+                <div class="dash-stat-value">{{ failed }}</div>
+                <div class="dash-stat-note">Needs a retry</div>
+            </a>
+        </section>
+
+        <section class="dash-panel">
+            <div class="dash-panel-head">
+                <h2>Recent Uploads</h2>
+                <span>Last 10 documents &middot; <a href="{% url 'all_documents' %}">View all</a></span>
+            </div>
+            <div class="dash-table-wrap">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Student</th>
+                            <th>Date</th>
+                            <th>Blockchain</th>
+                            <th>QR</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for d in documents %}
+                        <tr>
+                            <td><a href="{% url 'file_detail' d.hash_value %}">{{ d.title }}</a></td>
+                            <td>{{ d.student_first_name }} {{ d.student_last_name }}</td>
+                            <td>{{ d.issued_at|date:"M d, Y" }}</td>
+                            <td>
+                                <span class="dash-badge dash-badge-{{ d.chain_status }}">{{ d.get_chain_status_display }}</span>
+                                {% if d.is_revoked %}<span class="dash-badge dash-badge-revoked">Revoked</span>{% endif %}
+                                {% if d.chain_status != 'confirmed' %}
+                                <form method="POST" action="{% url 'retry_registration' d.hash_value %}" class="dash-inline-form" data-busy-text="Retrying&hellip;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="dash-btn-sm">Retry</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                            <td>{% if d.qr_code %}<img class="dash-qr" src="{{ d.qr_code.url }}" alt="QR">{% endif %}</td>
+                            <td>{% include "_row_actions.html" %}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                <div class="dash-empty">
+                                    <strong>No documents yet</strong>
+                                    Upload your first document to see it here.
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% elif role == 'verifier' %}
+
+        <style>
+            /* Space between the Verify panel, the stat cards and the table. Change 28px to taste. */
+            .dash-content > .dash-cta,
+            .dash-content > .dash-stats { margin-top: 0; margin-bottom: 28px; }
+        </style>
+
+        <section class="dash-stats">
+            <div class="dash-stat">
+                <div class="dash-stat-label">Registered Documents</div>
+                <div class="dash-stat-value">{{ total }}</div>
+                <div class="dash-stat-note">Issued through this system</div>
+            </div>
+            <div class="dash-stat">
+                <div class="dash-stat-label">On the Blockchain</div>
+                <div class="dash-stat-value">{{ confirmed }}</div>
+                <div class="dash-stat-note">Can be verified as authentic</div>
+            </div>
+            <div class="dash-stat">
+                <div class="dash-stat-label">Not Yet Confirmed</div>
+                <div class="dash-stat-value">{{ unconfirmed }}</div>
+                <div class="dash-stat-note">Waiting for the registrar</div>
+            </div>
+            <div class="dash-stat">
+                <div class="dash-stat-label">Issuing Accounts</div>
+                <div class="dash-stat-value">{{ issuers }}</div>
+                <div class="dash-stat-note">Registrar accounts that uploaded</div>
+            </div>
+        </section>
+
+        <section class="dash-panel">
+            <div class="dash-panel-head">
+                <h2>My Recent Verifications</h2>
+                <span>{{ my_total }} total &middot; showing the last 10</span>
+            </div>
+            <div class="dash-table-wrap">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Result</th>
+                            <th>File fingerprint</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for v in verifications %}
+                        <tr>
+                            <td>{% if v.document %}<a href="{% url 'file_detail' v.document.hash_value %}">{{ v.document.title }}</a>{% else %}&mdash;{% endif %}</td>
+                            <td><span class="dash-badge dash-badge-{% if v.result == 'Authentic' %}confirmed{% elif v.result == 'Forged' or v.result == 'Revoked' %}failed{% else %}pending{% endif %}">{{ v.result }}</span></td>
+                            <td>{% if v.checked_hash %}<code>{{ v.checked_hash|slice:":12" }}&hellip;</code>{% else %}&mdash;{% endif %}</td>
+                            <td>{{ v.created_at|date:"M d, Y H:i" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                <div class="dash-empty">
+                                    <strong>No verifications yet</strong>
+                                    Click Verify Document to check your first document. Only you can see your own history.
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% else %}
+
+        <section class="dash-panel dash-cta">
+            <div>
+                <h2>No role assigned</h2>
+                <p>Your account doesn't have a role yet. Please contact an administrator.</p>
+            </div>
+        </section>
+
+        {% endif %}
+
+    </main>
+</div>
+
+
+{% if role == 'uploader' %}
+
+<!-- ========== UPLOAD POP-UP ========== -->
+<dialog id="upload-modal" class="dash-modal"{% if open_upload %} data-open="true"{% endif %}>
+    <div class="dash-modal-body">
+        <div class="dash-modal-head">
+            <h2>Upload Document</h2>
+            <button type="button" class="dash-modal-close" data-close-modal aria-label="Close">&times;</button>
+        </div>
+        <p class="dash-modal-note">
+            Please take note that you can only upload diploma, TOR, Certificate and Academic Record.
+        </p>
+
+        <form method="POST" action="{% url 'upload_file' %}" enctype="multipart/form-data" class="verification-form" data-busy-text="Uploading and registering on the blockchain&hellip;">
+            {% csrf_token %}
+            <div class="form-wrapper-group">
+                {% for field in form %}
+                    {% if field.name != 'grades_text' %}
+                    <p>
+                        {{ field.label_tag }} {{ field }}
+                        {% for err in field.errors %}<span class="gr-err">{{ err }}</span>{% endfor %}
+                        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                    </p>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- Grades: hidden until the button is clicked -->
+            <div class="gr-wrap">
+                <button type="button" class="gr-prompt" id="gr-toggle"
+                        aria-expanded="false" aria-controls="gr-box">Adding a TOR? <strong>Click here to input grades</strong></button>
+                <div id="gr-box" hidden>
+                    <label for="{{ form.grades_text.id_for_label }}">Grades</label>
+                    {{ form.grades_text }}
+                    <p class="gr-hint">One subject per line: <code>Subject - Grade</code><br>
+                       Example: <code>Math 101 - 1.5</code><br>
+                       Lines that don&rsquo;t follow this format are skipped.</p>
+                    {% for err in form.grades_text.errors %}<span class="gr-err">{{ err }}</span>{% endfor %}
+                </div>
+            </div>
+            <style>
+                .gr-wrap { margin: 4px 0 8px; }
+                .gr-prompt { display: block; width: 100%; padding: 9px 12px; text-align: left; font: inherit; font-size: 13px; color: #4a5568; background: #f4f8ff; border: 1px dashed #9dbcf0; border-radius: 8px; cursor: pointer; }
+                .gr-prompt strong { color: #1a73e8; }
+                .gr-prompt:hover { background: #eaf2fe; }
+                .gr-prompt:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+                #gr-box { margin-top: 10px; }
+                #gr-box label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+                #gr-box textarea { display: block; width: 100%; box-sizing: border-box; min-height: 140px; padding: 10px 12px; font: 14px/1.5 "Courier New", monospace; border: 1px solid #cbd5e0; border-radius: 8px; resize: vertical; }
+                #gr-box textarea:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; }
+                .gr-hint { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: #718096; }
+                .gr-err { display: block; color: #b91c1c; font-size: 13px; }
+            </style>
+            <script>
+            (function () {
+                var btn = document.getElementById('gr-toggle');
+                var box = document.getElementById('gr-box');
+                if (!btn || !box) { return; }
+                var ta = box.querySelector('textarea');
+                function setOpen(open) {
+                    box.hidden = !open;
+                    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    btn.innerHTML = open
+                        ? 'Entering grades for a TOR. <strong>Click here to hide</strong>'
+                        : 'Adding a TOR? <strong>Click here to input grades</strong>';
+                    if (open && ta) { ta.focus(); }
+                }
+                btn.addEventListener('click', function () { setOpen(box.hidden); });
+                // keep it open if the form came back with errors / typed grades
+                if (ta && ta.value.trim()) { setOpen(true); }
+            })();
+            </script>
+
+            <div class="dash-modal-actions">
+                <button type="button" class="dash-btn-ghost" data-close-modal>Cancel</button>
+                <button type="submit" class="dash-btn">Upload Document</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+{% if result %}
+<!-- ========== RESULT POP-UP ========== -->
+<dialog id="result-modal" class="dash-modal" data-open="true">
+    <div class="dash-modal-body">
+        <div class="dash-modal-head">
+            <h2>{% if result.duplicate %}Already Uploaded{% elif result.ok %}Upload Complete{% else %}Saved, Not Yet On Blockchain{% endif %}</h2>
+            <button type="button" class="dash-modal-close" data-close-modal aria-label="Close">&times;</button>
+        </div>
+
+        <div class="dash-notice {% if result.duplicate %}dash-notice-warn{% elif result.ok %}dash-notice-ok{% else %}dash-notice-bad{% endif %}">
+            {{ result.message }}
+        </div>
+
+        <div class="dash-result-details">
+            <p><strong>Title:</strong> {{ result.doc.title }}</p>
+            <p><strong>Student:</strong> {{ result.doc.student_first_name }} {{ result.doc.student_last_name }} ({{ result.doc.student_id }})</p>
+            {% if result.doc.short_code %}<p><strong>Document code:</strong> <code class="hash-text">{{ result.doc.short_code_display }}</code></p>{% endif %}
+            <p><strong>Hash:</strong> <code class="hash-text">{{ result.doc.hash_value }}</code></p>
+            <p><strong>Blockchain:</strong> {{ result.doc.get_chain_status_display }}{% if result.doc.chain_block_number %} (block {{ result.doc.chain_block_number }}){% endif %}</p>
+        </div>
+
+        {% if result.doc.qr_code %}
+        <img class="dash-result-qr" src="{{ result.doc.qr_code.url }}" alt="QR Code">
+        <a class="dash-result-link" href="{{ result.doc.qr_code.url }}" download>Download QR Code</a>
+        {% endif %}
+
+        <div class="dash-modal-actions">
+            <a href="{% url 'file_detail' result.doc.hash_value %}" class="dash-btn-ghost">View details</a>
+            <button type="button" class="dash-btn" data-close-modal>Done</button>
+        </div>
+    </div>
+</dialog>
+{% endif %}
+
+{% endif %}
+
+{% if role == 'uploader' %}{% include "_doc_modals.html" %}{% endif %}
+
+{% if role == 'verifier' %}{% include "_verify_modal.html" %}{% endif %}
+
+<footer class="footer">
+    <p>BLOCKCHAIN-ENABLED SECURE DOCUMENT VERIFCATION AND AUTHENTICATION USING QR-CODE</p>
+    <p>Programmers:  Jasai J. Sariego - Backend, Ronnel John P. Martizano - Frontend | Researchers: Denver I. Deza - Reseacher, Dindo R. Soriano - Researcher, Roanna Marie B. Detablan - Documenter
+</footer>
+
+<script src="{% static 'dash_forms.js' %}"></script>
+<script>
+(function () {
+    document.querySelectorAll('[data-open-modal]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.getElementById(el.dataset.openModal).showModal();
+        });
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(function (el) {
+        el.addEventListener('click', function () {
+            el.closest('dialog').close();
+        });
+    });
+
+    document.querySelectorAll('dialog.dash-modal').forEach(function (d) {
+        d.addEventListener('click', function (e) {
+            if (e.target === d) { d.close(); }
+        });
+    });
+
+    document.querySelectorAll('dialog[data-open="true"]').forEach(function (d) {
+        d.showModal();
+    });
+})();
+</script>
+
+</body>
+</html>

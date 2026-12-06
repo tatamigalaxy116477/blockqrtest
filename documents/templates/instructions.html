@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Use</title>
+    <link rel="stylesheet" href="{% static 'universal.css' %}?v=6">
+</head>
+<body>
+
+<header class="header">
+    <div class="nav">
+        <img src="{% static 'isu.png' %}" alt="ISUFST logo" class="header-logo">
+        <h1>How to Use</h1>
+    </div>
+    <a href="{% url 'login' %}" class="dashboard-link">Back to Sign in</a>
+</header>
+
+<div class="main-container">
+
+    <!-- LEFT: UPLOAD -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Upload</h2>
+
+            <p><strong>Step 1:</strong> Click the Upload Document button you can see on the left or right side of the Dashboard.</p>
+            <img src="{% static 'up1.png' %}" alt="upload button" width="100%">
+            <img src="{% static 'up2.png' %}" alt="upload button" width="100%">
+
+            <p><strong>Step 2:</strong> Fill out all the details in the pop-up window and click the Upload Document button.</p>
+            <img src="{% static 'up3.png' %}" alt="pop up window for upload" width="100%">
+
+            <p><strong>Step 3:</strong> Wait for the file to be uploaded, then print the document.</p>
+        </div>
+    </div>
+
+    <!-- RIGHT: VERIFY -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Verify</h2>
+
+            <p><strong>Step 1:</strong> Click the Verify button you can see on the left or right side of the Dashboard.</p>
+            <img src="{% static 'ver1.png' %}" alt="verify button" width="100%">
+            <img src="{% static 'ver2.png' %}" alt="verify button" width="100%">
+
+            <p><strong>Step 2:</strong> Either paste the hash, upload the soft copy of the file, or scan the QR code on the hard copy of the document.</p>
+        </div>
+    </div>
+
+</div>
+
+<footer class="footer">
+    <p>BLOCKCHAIN-ENABLED SECURE DOCUMENT VERIFICATION AND AUTHENTICATION USING QR-CODE</p>
+    <p>Programmers: Jasai J. Sariego - Backend, Ronnel John P. Martizano - Frontend | Researchers: Denver I. Deza - Researcher, Dindo R. Soriano - Researcher, Roanna Marie B. Detablan - Documenter</p>
+</footer>
+
+<script src="{% static 'dash_forms.js' %}"></script>
+</body>
+</html>

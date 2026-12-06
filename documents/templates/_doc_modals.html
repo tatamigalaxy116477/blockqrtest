@@ -1,0 +1,41 @@
+<!-- ========== PRINT SHEET POP-UP ========== -->
+<dialog id="print-modal" class="dash-modal">
+    <div class="dash-modal-body">
+        <div class="dash-modal-head">
+            <h2>Verification sheet</h2>
+            <button type="button" class="dash-modal-close" data-close-modal aria-label="Close">&times;</button>
+        </div>
+        <p class="dash-modal-note">Preview of the A4 sheet. In the print window, choose &ldquo;Save as PDF&rdquo; if you want a file.</p>
+        <div id="print-preview" class="pm-preview"></div>
+        <div class="dash-modal-actions">
+            <button type="button" class="dash-btn-ghost" data-close-modal>Close</button>
+            <button type="button" class="dash-btn" id="print-go" disabled>Print</button>
+        </div>
+    </div>
+</dialog>
+
+<!-- ========== REVOKE POP-UP ========== -->
+<dialog id="revoke-modal" class="dash-modal">
+    <div class="dash-modal-body">
+        <div class="dash-modal-head">
+            <h2>Revoke document</h2>
+            <button type="button" class="dash-modal-close" data-close-modal aria-label="Close">&times;</button>
+        </div>
+        <div class="dash-notice dash-notice-warn">
+            Anyone who verifies <strong id="revoke-title"></strong> will see it as Revoked, with your reason. The blockchain record cannot be erased, so the revocation is kept in this system. This cannot be undone here.
+        </div>
+        <form method="POST" id="revoke-form" action="" data-busy-text="Revoking&hellip;">
+            {% csrf_token %}
+            <div class="rv-field">
+                <label for="revoke-reason">Reason for revoking</label>
+                <textarea id="revoke-reason" name="reason" rows="3" maxlength="255" required placeholder="e.g. Issued by mistake; replaced by a corrected copy"></textarea>
+            </div>
+            <div class="dash-modal-actions">
+                <button type="button" class="dash-btn-ghost" data-close-modal>Cancel</button>
+                <button type="submit" class="dash-btn rv-danger">Revoke document</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<div id="print-area" aria-hidden="true"></div>
